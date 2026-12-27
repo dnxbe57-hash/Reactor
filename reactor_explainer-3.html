@@ -1,0 +1,786 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Интерактивный научный атлас: как устроен водо-водяной ядерный реактор и как тепло превращается в электричество.">
+  <title>Реактор — от атома до электричества</title>
+  <style>
+    /* Hallmark v2.0.0 — material: words + vector drawing — direction: industrial science atlas. */
+    /* Critique: the reactor flow diagram is the signature; avoid generic feature-card grids and ornamental dashboard chrome. */
+    :root {
+      color-scheme: dark;
+      --font-body: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-display: ui-serif, Georgia, "Times New Roman", serif;
+      --bg: #101916;
+      --bg-soft: #17231f;
+      --surface: #1b2924;
+      --surface-raised: #22332d;
+      --paper: #e8e5d9;
+      --ink: #17211d;
+      --text: #f0eee4;
+      --muted: #aab6ab;
+      --faint: #728078;
+      --line: #35463e;
+      --line-soft: #2a3932;
+      --accent: #f08a60;
+      --accent-strong: #ff9a6f;
+      --cool: #85b9c9;
+      --steam: #f1d29a;
+      --safe: #a7c7a8;
+      --button-ink: #1a201b;
+      --paper-accent: #a84c2e;
+      --paper-muted: #58665c;
+      --paper-line: #c8c9bc;
+      --paper-dot: #b95b39;
+      --mask-ink: #000;
+      --vessel-hi: #40574b;
+      --vessel-mid: #263a32;
+      --vessel-low: #182820;
+      --core-glow: #f3a06f;
+      --core-glow-edge: #e87952;
+      --fuel-hi: #f5d09c;
+      --fuel-low: #c56d4c;
+      --guide-line: #71877a;
+      --vessel-rim: #8ea394;
+      --vessel-top: #536c5c;
+      --vessel-inside: #15221d;
+      --vessel-edge: #667c6e;
+      --fuel-rod: #e7c99f;
+      --fuel-mark: #f18b60;
+      --fuel-dot: #f5bd80;
+      --caption-ink: #d5ded2;
+      --trace-hot: #f08a60;
+      --trace-cool: #85b9c9;
+      --trace-safe: #a7c7a8;
+      --core-small-hi: #f6cc92;
+      --core-small-low: #d47450;
+      --core-inside: #14221c;
+      --core-rod: #f6e1bb;
+      --shadow: 0 28px 80px rgb(0 0 0 / 24%);
+      --radius: 22px;
+      --measure: 72rem;
+      --header-height: 74px;
+    }
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --bg: #e9e7dd;
+      --bg-soft: #dedfd4;
+      --surface: #f4f2e9;
+      --surface-raised: #fffdf5;
+      --paper: #18231e;
+      --ink: #18231e;
+      --text: #19251f;
+      --muted: #56665c;
+      --faint: #708076;
+      --line: #c4cbbf;
+      --line-soft: #d7dcd1;
+      --accent: #c65e39;
+      --accent-strong: #a94729;
+      --cool: #347b91;
+      --steam: #946d32;
+      --safe: #497953;
+      --shadow: 0 24px 70px rgb(25 37 31 / 10%);
+    }
+    * { box-sizing: border-box; }
+    html, body { overflow-x: clip; scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    a { color: inherit; }
+    button { font: inherit; }
+    button:focus-visible, a:focus-visible, [tabindex="0"]:focus-visible {
+      outline: 3px solid var(--accent-strong);
+      outline-offset: 4px;
+    }
+    .shell { width: min(var(--measure), calc(100% - 48px)); margin-inline: auto; }
+    .topbar {
+      min-height: var(--header-height);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      border-bottom: 1px solid var(--line-soft);
+    }
+    .brand { display: inline-flex; align-items: center; gap: 11px; text-decoration: none; font-weight: 750; letter-spacing: -.035em; }
+    .brand-mark { width: 31px; height: 31px; display: grid; place-items: center; border: 1px solid var(--accent); border-radius: 50%; color: var(--accent); font-family: var(--font-display); font-size: 18px; }
+    .brand-name { font-size: 14px; }
+    .topnav { display: flex; align-items: center; gap: 27px; color: var(--muted); font-size: 13px; }
+    .topnav a { text-decoration: none; transition: color .18s ease; }
+    .topnav a:hover { color: var(--text); }
+    .top-actions { display: flex; align-items: center; gap: 9px; }
+    .icon-button {
+      width: 39px; height: 39px; display: grid; place-items: center;
+      color: var(--text); background: transparent; border: 1px solid var(--line);
+      border-radius: 50%; cursor: pointer; transition: background .18s ease, border-color .18s ease, transform .18s ease;
+    }
+    .icon-button:hover { background: var(--surface); border-color: var(--muted); transform: translateY(-1px); }
+    .icon-button svg { width: 17px; height: 17px; }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr);
+      align-items: center;
+      gap: clamp(36px, 6vw, 82px);
+      padding-block: clamp(54px, 8vw, 100px) 72px;
+    }
+    .hero-copy { min-width: 0; }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 {
+      margin: 0 0 22px;
+      max-width: 600px;
+      font-family: var(--font-display);
+      font-size: clamp(48px, 6.1vw, 79px);
+      line-height: .99;
+      letter-spacing: -.055em;
+      font-weight: 500;
+      overflow-wrap: break-word;
+    }
+    h1 em { color: var(--accent); font-style: normal; }
+    .hero-lead { max-width: 490px; color: var(--muted); font-size: clamp(16px, 1.4vw, 18px); line-height: 1.72; }
+    .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 28px; }
+    .button {
+      min-height: 48px; display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+      padding: 0 18px; border: 1px solid transparent; border-radius: 999px;
+      text-decoration: none; font-size: 13px; font-weight: 720; cursor: pointer;
+      transition: transform .18s ease, background .18s ease, border-color .18s ease;
+    }
+    .button:hover { transform: translateY(-2px); }
+    .button-primary { background: var(--accent); color: var(--button-ink); }
+    .button-primary:hover { background: var(--accent-strong); }
+    .button-secondary { border-color: var(--line); color: var(--text); background: transparent; }
+    .button-secondary:hover { background: var(--surface); border-color: var(--muted); }
+    .button svg { width: 15px; height: 15px; }
+    .hero-note { display: flex; align-items: center; gap: 11px; margin-top: 30px; color: var(--faint); font-size: 11px; }
+    .hero-note span:first-child { width: 25px; height: 1px; background: var(--line); }
+
+    .hero-art {
+      min-width: 0; position: relative; overflow: hidden; min-height: 420px;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--bg-soft); border: 1px solid var(--line); border-radius: 4px 28px 4px 28px;
+      box-shadow: var(--shadow);
+      isolation: isolate;
+    }
+    .hero-art::before {
+      content: ""; position: absolute; inset: 0; z-index: -1;
+      background-image: linear-gradient(var(--line-soft) 1px, transparent 1px), linear-gradient(90deg, var(--line-soft) 1px, transparent 1px);
+      background-size: 36px 36px; opacity: .31;
+      mask-image: linear-gradient(135deg, var(--mask-ink) 0%, transparent 85%);
+    }
+    .art-index { position: absolute; top: 20px; left: 22px; color: var(--muted); font-size: 10px; }
+    .art-caption { position: absolute; right: 22px; bottom: 17px; color: var(--muted); font-size: 10px; text-align: right; }
+    .core-art { width: min(94%, 610px); height: auto; overflow: visible; }
+    .core-pulse { transform-box: fill-box; transform-origin: center; animation: corePulse 4.8s ease-in-out infinite; }
+    .electron { transform-box: fill-box; transform-origin: center; animation: orbit 12s linear infinite; }
+    .electron.reverse { animation-direction: reverse; animation-duration: 17s; }
+    @keyframes corePulse { 0%, 100% { opacity: .55; transform: scale(.96); } 50% { opacity: 1; transform: scale(1.04); } }
+    @keyframes orbit { to { transform: rotate(360deg); } }
+
+    .section { padding-block: 84px; border-top: 1px solid var(--line-soft); }
+    .section-head { display: flex; justify-content: space-between; align-items: end; gap: 28px; margin-bottom: 32px; }
+    .section-number { color: var(--accent); font-family: var(--font-display); font-size: 17px; }
+    .section-title { max-width: 680px; margin: 8px 0 0; font-family: var(--font-display); font-weight: 500; font-size: clamp(34px, 4vw, 52px); line-height: 1.06; letter-spacing: -.04em; }
+    .section-intro { max-width: 340px; margin: 0; color: var(--muted); font-size: 14px; line-height: 1.7; }
+
+    .diagram-layout { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 16px; align-items: stretch; }
+    .diagram-panel { min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+    .diagram-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 17px 20px; border-bottom: 1px solid var(--line); }
+    .diagram-toolbar strong { font-size: 13px; }
+    .diagram-toolbar span { display: block; color: var(--muted); font-size: 11px; margin-top: 3px; }
+    .run-button { display: inline-flex; align-items: center; gap: 9px; padding: 9px 13px; border: 1px solid var(--line); border-radius: 999px; color: var(--text); background: var(--surface-raised); font-size: 11px; cursor: pointer; white-space: nowrap; transition: border-color .18s ease, background .18s ease; }
+    .run-button:hover { border-color: var(--accent); }
+    .run-button svg { width: 13px; height: 13px; color: var(--accent); }
+    .diagram-wrap { padding: 12px 12px 0; background: var(--bg-soft); max-width: 100%; }
+    .diagram-mobile-hint { display: none; }
+    .system-svg { display: block; width: 100%; height: auto; min-height: 290px; }
+    .system-svg text { font-family: var(--font-body); user-select: none; }
+    .system-svg .small-label { fill: var(--muted); font-size: 12px; }
+    .system-svg .part-label { fill: var(--text); font-size: 13px; font-weight: 650; }
+    .system-svg .tiny-label { fill: var(--muted); font-size: 10px; }
+    .system-svg .structure { fill: var(--surface); stroke: var(--line); stroke-width: 2; }
+    .system-svg .machine { fill: var(--surface-raised); stroke: var(--muted); stroke-width: 1.6; }
+    .system-svg .pipe-base { fill: none; stroke: var(--line); stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; }
+    .system-svg .flow { fill: none; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; opacity: .88; }
+    .system-svg .primary-hot { stroke: var(--accent); }
+    .system-svg .primary-cold { stroke: var(--cool); }
+    .system-svg .steam-flow { stroke: var(--steam); }
+    .system-svg .feed-flow { stroke: var(--cool); }
+    .system-svg .cooling-flow { stroke: var(--safe); }
+    .system-svg .moving { stroke-dasharray: 8 13; stroke-dashoffset: 0; }
+    .is-running .system-svg .moving { animation: flowDash 1.25s linear infinite; }
+    @keyframes flowDash { to { stroke-dashoffset: -42; } }
+    .system-svg .part { cursor: pointer; outline: none; }
+    .system-svg .part .machine, .system-svg .part .part-shell { transition: stroke .18s ease, filter .18s ease, fill .18s ease; }
+    .system-svg .part:hover .machine, .system-svg .part:focus-visible .machine,
+    .system-svg .part.active .machine, .system-svg .part.active .part-shell { stroke: var(--accent-strong); filter: drop-shadow(0 0 7px color-mix(in srgb, var(--accent) 38%, transparent)); }
+    .system-svg .part.active .part-label { fill: var(--accent-strong); }
+    .diagram-legend { display: flex; flex-wrap: wrap; gap: 17px; padding: 14px 20px 17px; color: var(--muted); font-size: 11px; }
+    .legend-item { display: inline-flex; align-items: center; gap: 7px; }
+    .legend-line { display: inline-block; width: 22px; height: 3px; border-radius: 99px; background: var(--legend); }
+    .diagram-side { display: flex; flex-direction: column; min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
+    .side-label { margin-bottom: 12px; color: var(--accent); font-size: 11px; font-weight: 700; }
+    .part-title { margin: 0 0 9px; font-family: var(--font-display); font-size: 26px; font-weight: 500; line-height: 1.12; }
+    .part-description { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.72; }
+    .part-fact { margin-top: auto; padding-top: 20px; }
+    .part-fact-inner { padding: 10px 0 0 13px; border-left: 2px solid var(--accent); background: transparent; color: var(--muted); font-size: 11px; line-height: 1.55; }
+    .part-fact-inner b { display: block; color: var(--text); margin-bottom: 3px; font-size: 11px; }
+    .diagram-hint { display: flex; align-items: center; gap: 9px; margin-top: 15px; color: var(--faint); font-size: 11px; }
+    .diagram-hint svg { flex: 0 0 auto; width: 14px; height: 14px; }
+
+    .energy-section { color: var(--ink); background: var(--paper); border: 0; margin-top: 86px; padding: 78px max(24px, calc((100% - var(--measure)) / 2)); }
+    .energy-section .section-number { color: var(--paper-accent); }
+    .energy-section .section-intro { color: var(--paper-muted); }
+    .energy-track { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin-top: 42px; border-top: 1px solid var(--paper-line); }
+    .energy-step { position: relative; padding: 22px 22px 0 0; }
+    .energy-step:not(:last-child)::after { content: ""; position: absolute; top: -4px; right: 17px; width: 7px; height: 7px; border-radius: 50%; background: var(--paper-dot); }
+    .energy-step .step-no { color: var(--paper-accent); font-family: var(--font-display); font-size: 16px; }
+    .energy-step h3 { margin: 13px 0 7px; font-family: var(--font-display); font-size: 25px; font-weight: 500; letter-spacing: -.025em; }
+    .energy-step p { max-width: 225px; margin: 0; color: var(--paper-muted); font-size: 12px; line-height: 1.7; }
+    .energy-arrow { display: block; width: 24px; height: 24px; margin-top: 18px; color: var(--paper-accent); }
+
+    .safety-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 28px; border-top: 1px solid var(--line); }
+    .safety-item { padding-top: 21px; }
+    .safety-no { color: var(--accent); font-family: var(--font-display); font-size: 15px; }
+    .safety-item h3 { margin: 15px 0 8px; font-family: var(--font-display); font-size: 25px; font-weight: 500; }
+    .safety-item p { max-width: 330px; margin: 0; color: var(--muted); font-size: 13px; line-height: 1.75; }
+    .safety-callout { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 18px; align-items: center; margin-top: 30px; padding: 19px 22px; background: var(--surface); border: 1px solid var(--line); border-radius: 15px; }
+    .safety-icon { display: grid; place-items: center; width: 45px; height: 45px; color: var(--safe); border: 1px solid var(--line); border-radius: 50%; }
+    .safety-icon svg { width: 21px; height: 21px; }
+    .safety-callout p { margin: 0; color: var(--muted); font-size: 13px; }
+    .safety-callout strong { color: var(--text); }
+
+    .quiz-section { padding-top: 76px; }
+    .quiz { display: grid; grid-template-columns: .75fr 1.25fr; gap: 28px; align-items: start; padding: 28px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+    .quiz-intro h2 { margin: 0 0 9px; font-family: var(--font-display); font-size: 31px; font-weight: 500; line-height: 1.1; }
+    .quiz-intro p { margin: 0; color: var(--muted); font-size: 13px; }
+    .quiz-content { min-width: 0; }
+    .quiz-progress { height: 3px; margin-bottom: 19px; background: var(--line); overflow: hidden; }
+    .quiz-progress span { display: block; width: 33.333%; height: 100%; background: var(--accent); transition: width .3s ease; }
+    .quiz-count { color: var(--accent); font-size: 11px; }
+    .quiz-question { margin: 7px 0 16px; font-size: 18px; font-weight: 650; line-height: 1.4; }
+    .answers { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .answer {
+      min-height: 48px; padding: 11px 13px; text-align: left; color: var(--text);
+      background: var(--bg-soft); border: 1px solid var(--line); border-radius: 10px;
+      font-size: 12px; cursor: pointer; transition: border-color .18s ease, background .18s ease, transform .18s ease;
+    }
+    .answer:hover:not(:disabled) { border-color: var(--accent); transform: translateY(-1px); }
+    .answer:disabled { cursor: default; opacity: .75; }
+    .answer.correct { border-color: var(--safe); background: color-mix(in srgb, var(--safe) 13%, var(--bg-soft)); opacity: 1; }
+    .answer.incorrect { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--bg-soft)); opacity: 1; }
+    .quiz-feedback { min-height: 36px; margin-top: 12px; color: var(--muted); font-size: 12px; }
+    .quiz-next { margin-top: 7px; }
+    .quiz-next:disabled { cursor: not-allowed; opacity: .45; transform: none; }
+
+    .sources { padding-block: 45px 56px; border-top: 1px solid var(--line-soft); }
+    .sources-inner { display: flex; justify-content: space-between; align-items: start; gap: 30px; }
+    .sources h2 { margin: 0 0 7px; font-family: var(--font-display); font-size: 22px; font-weight: 500; }
+    .sources p { max-width: 520px; margin: 0; color: var(--muted); font-size: 11px; }
+    .source-links { display: flex; flex-wrap: wrap; gap: 9px 18px; }
+    .source-links a { color: var(--muted); font-size: 11px; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+    .source-links a:hover { color: var(--accent); }
+    footer { border-top: 1px solid var(--line-soft); padding-block: 18px 27px; color: var(--faint); font-size: 10px; }
+    .footer-row { display: flex; justify-content: space-between; align-items: center; gap: 20px; }
+    .footer-row span:last-child { text-align: right; }
+
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: minmax(0, .9fr) minmax(0, 1fr); gap: 28px; }
+      .hero-art { min-height: 360px; }
+      .diagram-layout { grid-template-columns: minmax(0, 1fr); }
+      .diagram-side { min-height: 0; }
+      .part-fact { margin-top: 18px; }
+    }
+    @media (max-width: 680px) {
+      .shell { width: min(100% - 34px, var(--measure)); }
+      .topbar { min-height: 64px; }
+      .topnav { display: none; }
+      .brand-name { font-size: 13px; }
+      .hero { grid-template-columns: minmax(0, 1fr); padding-block: 48px 55px; gap: 32px; }
+      h1 { max-width: 560px; font-size: clamp(48px, 13vw, 68px); }
+      .hero-art { min-height: 300px; }
+      .core-art { width: 96%; }
+      .section { padding-block: 60px; }
+      .section-head { display: block; margin-bottom: 25px; }
+      .section-intro { margin-top: 14px; max-width: 530px; }
+      .diagram-toolbar { align-items: start; padding: 14px; }
+      .diagram-wrap { padding: 5px 5px 0; overflow-x: auto; overscroll-behavior-inline: contain; }
+      .system-svg { min-height: 0; min-width: 680px; }
+      .diagram-mobile-hint { display: block; margin-top: 5px; color: var(--faint); font-size: 10px; }
+      .diagram-legend { gap: 10px 14px; padding-inline: 14px; }
+      .diagram-side { padding: 17px; }
+      .energy-section { margin-top: 58px; padding: 59px 17px; }
+      .energy-track { grid-template-columns: 1fr 1fr; row-gap: 26px; margin-top: 28px; }
+      .energy-step { padding-right: 14px; }
+      .energy-step h3 { font-size: 22px; }
+      .energy-step p { max-width: 100%; }
+      .safety-grid { grid-template-columns: 1fr; gap: 22px; }
+      .safety-item { padding-top: 18px; }
+      .safety-item h3 { margin-top: 8px; }
+      .safety-callout { grid-template-columns: 40px minmax(0, 1fr); padding: 15px; gap: 12px; }
+      .safety-icon { width: 38px; height: 38px; }
+      .quiz { grid-template-columns: 1fr; padding: 19px; gap: 23px; }
+      .answers { grid-template-columns: 1fr; }
+      .sources-inner { display: block; }
+      .source-links { margin-top: 16px; }
+      .footer-row { align-items: start; flex-direction: column; gap: 6px; }
+      .footer-row span:last-child { text-align: left; }
+    }
+    @media (max-width: 380px) {
+      .shell { width: calc(100% - 28px); }
+      .hero-actions { align-items: stretch; flex-direction: column; }
+      .button { width: 100%; }
+      .diagram-toolbar { flex-direction: column; }
+      .energy-track { grid-template-columns: 1fr; }
+      .energy-step:not(:last-child)::after { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html, body { scroll-behavior: auto; }
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar shell">
+    <a class="brand" href="#top" aria-label="Реактор — в начало страницы">
+      <span class="brand-mark" aria-hidden="true">Я</span><span class="brand-name">Атомная энергетика</span>
+    </a>
+    <nav class="topnav" aria-label="Основная навигация">
+      <a href="#scheme">Схема</a><a href="#energy">Путь энергии</a><a href="#safety">Безопасность</a><a href="#quiz">Проверка знаний</a>
+    </nav>
+    <div class="top-actions">
+      <button class="icon-button" id="theme-toggle" type="button" aria-label="Переключить тему оформления" title="Переключить тему">
+        <svg id="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero shell" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <h1 id="hero-title">Как реактор<br><em>даёт ток.</em></h1>
+        <p class="hero-lead">Ядерный реактор превращает энергию деления атомных ядер в тепло. Электростанция передаёт это тепло воде, вращает турбину и получает электрический ток.</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#scheme">Изучить устройство <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+          <a class="button button-secondary" href="#energy">Путь энергии</a>
+        </div>
+        <div class="hero-note"><span aria-hidden="true"></span><span>В центре внимания — водо-водяной реактор под давлением</span></div>
+      </div>
+      <div class="hero-art" aria-label="Иллюстрация атомного ядра внутри реактора">
+        <div class="art-index">Рисунок 01 — активная зона</div>
+        <svg class="core-art" viewBox="0 0 620 440" role="img" aria-labelledby="core-title core-desc">
+          <title id="core-title">Условное изображение активной зоны реактора</title>
+          <desc id="core-desc">Схематичное изображение корпуса реактора, топливных сборок и символических траекторий нейтронов.</desc>
+          <defs>
+            <linearGradient id="vessel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--vessel-hi)"/><stop offset=".48" stop-color="var(--vessel-mid)"/><stop offset="1" stop-color="var(--vessel-low)"/></linearGradient>
+            <radialGradient id="glow"><stop offset="0" stop-color="var(--core-glow)" stop-opacity=".92"/><stop offset=".55" stop-color="var(--core-glow-edge)" stop-opacity=".34"/><stop offset="1" stop-color="var(--core-glow-edge)" stop-opacity="0"/></radialGradient>
+            <linearGradient id="fuel" x1="0" y1="0" x2="0" y2="1"><stop stop-color="var(--fuel-hi)"/><stop offset="1" stop-color="var(--fuel-low)"/></linearGradient>
+          </defs>
+          <g fill="none" stroke="var(--guide-line)" stroke-opacity=".55">
+            <ellipse cx="300" cy="211" rx="199" ry="149" stroke-width="1.2" stroke-dasharray="3 8"/>
+            <ellipse cx="300" cy="211" rx="163" ry="119" stroke-width="1"/>
+            <path d="M300 29v365M65 211h470" stroke-opacity=".25" stroke-dasharray="2 9"/>
+          </g>
+          <path d="M181 84Q300 37 419 84L451 133V297L419 341Q300 388 181 341L149 297V133Z" fill="url(#vessel)" stroke="var(--vessel-rim)" stroke-width="2"/>
+          <path d="M181 84Q300 37 419 84L451 133Q300 183 149 133Z" fill="var(--vessel-top)" stroke="var(--vessel-rim)" stroke-width="1.5"/>
+          <path d="M149 133Q300 184 451 133V297Q300 351 149 297Z" fill="var(--vessel-inside)" stroke="var(--vessel-edge)" stroke-width="1.3"/>
+          <ellipse cx="300" cy="218" rx="110" ry="93" fill="url(#glow)" class="core-pulse"/>
+          <g stroke="var(--fuel-rod)" stroke-width="5" stroke-linecap="round">
+            <path d="M225 153v125M245 148v139M265 145v145M285 143v151M305 143v151M325 145v145M345 148v139M365 153v125"/>
+          </g>
+          <g stroke="var(--fuel-mark)" stroke-width="1.6" opacity=".8">
+            <path d="M216 169h18m2 32h18m2 40h18m2-67h18m2 57h18m2-42h18m2 28h18m2-50h18"/>
+          </g>
+          <g fill="var(--fuel-dot)"><circle cx="244" cy="188" r="3"/><circle cx="294" cy="232" r="3"/><circle cx="348" cy="190" r="3"/><circle cx="321" cy="269" r="2.5"/></g>
+          <g class="electron" fill="none" stroke="var(--trace-hot)" stroke-width="1.5" opacity=".9"><ellipse cx="300" cy="211" rx="225" ry="61" transform="rotate(-22 300 211)"/><circle cx="82" cy="295" r="5" fill="var(--trace-hot)" stroke="none"/></g>
+          <g class="electron reverse" fill="none" stroke="var(--trace-cool)" stroke-width="1.2" opacity=".85"><ellipse cx="300" cy="211" rx="209" ry="78" transform="rotate(36 300 211)"/><circle cx="457" cy="328" r="4" fill="var(--trace-cool)" stroke="none"/></g>
+          <g fill="var(--caption-ink)" font-family="var(--font-body)" font-size="11">
+            <text x="300" y="415" text-anchor="middle">активная зона — условный разрез</text>
+          </g>
+          <g stroke="var(--trace-safe)" stroke-width="1.2" fill="none"><path d="M417 104h65l21-23"/><path d="M202 305h-77l-17 19"/></g>
+          <g fill="var(--trace-safe)" font-family="var(--font-body)" font-size="10"><text x="507" y="77">корпус</text><text x="40" y="340">топливо</text></g>
+        </svg>
+        <div class="art-caption">Упрощённая иллюстрация<br>без инженерного масштаба</div>
+      </div>
+    </section>
+
+    <section class="section shell" id="scheme" aria-labelledby="scheme-title">
+      <div class="section-head">
+        <div>
+          <div class="section-number">01 / Устройство</div>
+          <h2 class="section-title" id="scheme-title">Тепло движется по кругу.<br>Вода не смешивается.</h2>
+        </div>
+        <p class="section-intro">Перед тобой упрощённая схема водо-водяного реактора под давлением. Выбирай элементы прямо на рисунке — справа появится объяснение.</p>
+      </div>
+
+      <div class="diagram-layout" id="diagram-panel">
+        <div class="diagram-panel">
+          <div class="diagram-toolbar">
+            <div><strong>Как устроена электростанция</strong><span>Нажми на узел схемы, чтобы изучить его</span><span class="diagram-mobile-hint">На телефоне схему можно сдвигать по горизонтали</span></div>
+            <button class="run-button" id="flow-toggle" type="button" aria-pressed="false">
+              <svg id="flow-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span id="flow-label">Показать движение</span>
+            </button>
+          </div>
+          <div class="diagram-wrap" id="diagram-wrap">
+            <svg class="system-svg" viewBox="0 0 960 500" role="img" aria-labelledby="system-title system-desc">
+              <title id="system-title">Схема водо-водяной атомной электростанции</title>
+              <desc id="system-desc">Три раздельных контура: первичный переносит тепло от реактора к парогенератору, вторичный вращает турбину и возвращается через конденсатор, третичный охлаждает конденсатор.</desc>
+              <defs>
+                <marker id="arrow-hot" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="none" stroke="var(--accent)" stroke-width="1.2"/></marker>
+                <marker id="arrow-cool" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="none" stroke="var(--cool)" stroke-width="1.2"/></marker>
+                <marker id="arrow-steam" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="none" stroke="var(--steam)" stroke-width="1.2"/></marker>
+                <marker id="arrow-safe" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="none" stroke="var(--safe)" stroke-width="1.2"/></marker>
+                <linearGradient id="core-small" x1="0" y1="0" x2="0" y2="1"><stop stop-color="var(--core-small-hi)"/><stop offset="1" stop-color="var(--core-small-low)"/></linearGradient>
+              </defs>
+              <!-- Primary circuit: reactor to steam generator and back. -->
+              <path class="pipe-base" d="M203 176H343V139H415M415 314H340V357H203"/>
+              <path class="flow primary-hot moving" d="M203 176H343V139H415" marker-end="url(#arrow-hot)"/>
+              <path class="flow primary-cold moving" d="M415 314H340V357H203" marker-end="url(#arrow-cool)"/>
+              <!-- Secondary steam and feedwater circuit. -->
+              <path class="pipe-base" d="M502 153H588V114H676M714 178V252H653V314M653 396V431H475V314"/>
+              <path class="flow steam-flow moving" d="M502 153H588V114H676" marker-end="url(#arrow-steam)"/>
+              <path class="flow steam-flow moving" d="M714 178V252H653V314" marker-end="url(#arrow-steam)"/>
+              <path class="flow feed-flow moving" d="M653 396V431H475V314" marker-end="url(#arrow-cool)"/>
+              <!-- Cooling-water circuit, separate from both reactor loops. -->
+              <path class="pipe-base" d="M711 329H770V296H793M793 368H770V378H711"/>
+              <path class="flow cooling-flow moving" d="M711 329H770V296H793" marker-end="url(#arrow-safe)"/>
+              <path class="flow cooling-flow moving" d="M793 368H770V378H711" marker-end="url(#arrow-safe)"/>
+              <!-- Reactor containment boundary -->
+              <path d="M35 83V390Q35 421 68 421H286Q319 421 319 390V83" fill="none" stroke="var(--line)" stroke-width="2" stroke-dasharray="5 7"/>
+              <text x="177" y="66" text-anchor="middle" class="small-label">защитная оболочка</text>
+              <!-- Reactor vessel -->
+              <g class="part active" data-part="reactor" tabindex="0" role="button" aria-label="Реактор и активная зона" aria-pressed="true">
+                <rect class="machine part-shell" x="91" y="125" width="112" height="235" rx="48"/>
+                <path d="M108 153Q147 133 186 153V328Q147 350 108 328Z" fill="var(--core-inside)" stroke="var(--muted)" stroke-width="1.3"/>
+                <rect x="119" y="208" width="56" height="91" rx="7" fill="url(#core-small)"/>
+                <g stroke="var(--core-rod)" stroke-width="3.5" stroke-linecap="round"><path d="M129 215v76M140 215v76M151 215v76M162 215v76"/></g>
+                <path d="M132 190v-21m14 21v-21m14 21v-21" stroke="var(--cool)" stroke-width="4" stroke-linecap="round"/>
+                <text x="147" y="112" text-anchor="middle" class="part-label">Реактор</text>
+                <text x="147" y="316" text-anchor="middle" class="tiny-label">активная зона</text>
+              </g>
+              <!-- Primary circulation pump -->
+              <g class="part" data-part="pump" tabindex="0" role="button" aria-label="Насос первого контура" aria-pressed="false">
+                <circle class="machine" cx="261" cy="357" r="22"/>
+                <path d="M253 345l18 12-18 12z" fill="var(--cool)"/>
+                <text x="261" y="397" text-anchor="middle" class="tiny-label">насос</text>
+              </g>
+              <!-- Steam generator -->
+              <g class="part" data-part="steamgen" tabindex="0" role="button" aria-label="Парогенератор" aria-pressed="false">
+                <rect class="machine" x="415" y="102" width="95" height="252" rx="35"/>
+                <path d="M434 151q28-25 56 0t0 42t-56 0t0 42t56 0t0 42" fill="none" stroke="var(--accent)" stroke-width="4"/>
+                <path d="M434 286h56" stroke="var(--cool)" stroke-width="2" stroke-dasharray="3 4"/>
+                <text x="462" y="83" text-anchor="middle" class="part-label">Парогенератор</text>
+                <text x="462" y="375" text-anchor="middle" class="tiny-label">теплообменник</text>
+              </g>
+              <!-- Turbine -->
+              <g class="part" data-part="turbine" tabindex="0" role="button" aria-label="Паровая турбина" aria-pressed="false">
+                <path class="machine" d="M676 88H747L728 177H695Z"/>
+                <path d="M688 105l46 55m-39-55 27 60m-17-62 9 62" stroke="var(--steam)" stroke-width="2.2"/>
+                <circle cx="711" cy="132" r="13" fill="none" stroke="var(--muted)" stroke-width="2"/>
+                <text x="711" y="67" text-anchor="middle" class="part-label">Турбина</text>
+              </g>
+              <!-- Generator -->
+              <g class="part" data-part="generator" tabindex="0" role="button" aria-label="Электрический генератор" aria-pressed="false">
+                <rect class="machine" x="791" y="93" width="106" height="79" rx="13"/>
+                <path d="M842 110l-18 24h18l-7 21 29-31h-20l8-14z" fill="var(--safe)"/>
+                <path d="M747 132H791" stroke="var(--muted)" stroke-width="5"/>
+                <path d="M897 132h30" stroke="var(--safe)" stroke-width="3"/><path d="M923 125l8 7-8 7" fill="none" stroke="var(--safe)" stroke-width="2"/>
+                <text x="844" y="190" text-anchor="middle" class="part-label">Генератор</text>
+                <text x="844" y="207" text-anchor="middle" class="tiny-label">электричество в сеть</text>
+              </g>
+              <!-- Condenser -->
+              <g class="part" data-part="condenser" tabindex="0" role="button" aria-label="Конденсатор" aria-pressed="false">
+                <rect class="machine" x="598" y="314" width="113" height="82" rx="14"/>
+                <path d="M612 337q14-18 28 0t28 0t28 0" fill="none" stroke="var(--cool)" stroke-width="3"/>
+                <path d="M612 366h85" stroke="var(--steam)" stroke-width="2.5" stroke-dasharray="4 5"/>
+                <text x="654" y="420" text-anchor="middle" class="part-label">Конденсатор</text>
+              </g>
+              <!-- Cooling tower icon -->
+              <g class="part" data-part="cooling" tabindex="0" role="button" aria-label="Система охлаждения" aria-pressed="false">
+                <path class="machine" d="M793 267h66l-10 115h-46z"/>
+                <path d="M802 282q22 9 48 0M799 304q27 10 54 0" fill="none" stroke="var(--safe)" stroke-width="2"/>
+                <path d="M810 256q-10-12 0-23m18 23q-10-14 1-27m15 27q-8-10 0-20" fill="none" stroke="var(--cool)" stroke-width="2" stroke-linecap="round"/>
+                <text x="826" y="243" text-anchor="middle" class="part-label">Охлаждение</text>
+                <text x="826" y="402" text-anchor="middle" class="tiny-label">вода / градирня</text>
+              </g>
+              <!-- Supporting labels -->
+              <text x="274" y="154" class="tiny-label" fill="var(--accent)">горячая вода</text>
+              <text x="274" y="382" class="tiny-label" fill="var(--cool)">обратный поток</text>
+              <text x="555" y="96" class="tiny-label">пар</text>
+              <text x="548" y="449" text-anchor="middle" class="tiny-label">вода обратно в парогенератор</text>
+              <text x="743" y="438" class="tiny-label">отдельный контур охлаждения</text>
+              <text x="55" y="482" class="small-label">I — первичный контур</text>
+              <text x="360" y="482" class="small-label">II — пароводяной контур</text>
+              <text x="705" y="482" class="small-label">III — охлаждение</text>
+            </svg>
+          </div>
+          <div class="diagram-legend" aria-label="Обозначения контуров">
+            <span class="legend-item"><i class="legend-line" style="--legend:var(--accent)"></i>Горячий теплоноситель</span>
+            <span class="legend-item"><i class="legend-line" style="--legend:var(--cool)"></i>Охлаждённая вода</span>
+            <span class="legend-item"><i class="legend-line" style="--legend:var(--steam)"></i>Пар</span>
+            <span class="legend-item"><i class="legend-line" style="--legend:var(--safe)"></i>Охлаждение</span>
+          </div>
+        </div>
+        <aside class="diagram-side" aria-live="polite" aria-atomic="true">
+          <div class="side-label" id="part-index">Узел 01 из 07</div>
+          <h3 class="part-title" id="part-title">Реактор</h3>
+          <p class="part-description" id="part-description">В активной зоне находится ядерное топливо. При делении некоторых тяжёлых ядер выделяется энергия, которая нагревает проходящую воду.</p>
+          <div class="part-fact"><div class="part-fact-inner"><b id="part-fact-title">Главная задача</b><span id="part-fact-text">Получить тепло от ядерной реакции и передать его первому контуру охлаждения.</span></div></div>
+          <div class="diagram-hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg><span>Схема учебная и не выполнена в масштабе.</span></div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="energy-section" id="energy" aria-labelledby="energy-title">
+      <div class="shell">
+        <div class="section-head">
+          <div><div class="section-number">02 / Преобразование энергии</div><h2 class="section-title" id="energy-title">Четыре шага от ядра<br>до розетки.</h2></div>
+          <p class="section-intro">Реактор сам по себе не производит электрический ток. Он даёт тепло, а дальше работает знакомая тепловая электростанция.</p>
+        </div>
+        <div class="energy-track">
+          <article class="energy-step"><div class="step-no">01</div><h3>Деление</h3><p>Ядра атомов топлива делятся, выделяя энергию. Часть нейтронов может поддержать дальнейшие деления.</p><svg class="energy-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></article>
+          <article class="energy-step"><div class="step-no">02</div><h3>Нагрев</h3><p>Вода первого контура забирает тепло у активной зоны и переносит его в парогенератор.</p><svg class="energy-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></article>
+          <article class="energy-step"><div class="step-no">03</div><h3>Движение</h3><p>Вода второго контура превращается в пар. Он вращает турбину, связанную с генератором.</p><svg class="energy-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></article>
+          <article class="energy-step"><div class="step-no">04</div><h3>Ток</h3><p>Генератор преобразует вращение в электрическую энергию. Пар после турбины охлаждается и снова становится водой.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section shell" id="safety" aria-labelledby="safety-title">
+      <div class="section-head">
+        <div><div class="section-number">03 / Системы защиты</div><h2 class="section-title" id="safety-title">Реактор работает<br>под контролем.</h2></div>
+        <p class="section-intro">Безопасность строится не на одной детали, а на нескольких независимых уровнях защиты и контроле состояния установки.</p>
+      </div>
+      <div class="safety-grid">
+        <article class="safety-item"><div class="safety-no">01</div><h3>Контроль реакции</h3><p>Управляющие стержни поглощают часть нейтронов. Это позволяет регулировать цепную реакцию, а системы защиты могут остановить её развитие.</p></article>
+        <article class="safety-item"><div class="safety-no">02</div><h3>Отвод тепла</h3><p>Теплоноситель переносит тепло от активной зоны. Даже после остановки реактора остаётся остаточное тепло, поэтому охлаждение должно продолжаться.</p></article>
+        <article class="safety-item"><div class="safety-no">03</div><h3>Защитные барьеры</h3><p>Топливо, корпус реактора и защитная оболочка образуют несколько физических барьеров между радиоактивными материалами и окружающей средой.</p></article>
+      </div>
+      <div class="safety-callout">
+        <div class="safety-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 20 6v5c0 5-3.4 8.3-8 10-4.6-1.7-8-5-8-10V6z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg></div>
+        <p><strong>Важное отличие.</strong> Энергетический реактор и ядерное оружие — разные системы с разными назначением и физическими режимами. Электростанция предназначена для длительного контролируемого получения тепла, а не для ядерного взрыва.</p>
+      </div>
+    </section>
+
+    <section class="section shell quiz-section" id="quiz" aria-labelledby="quiz-title">
+      <div class="section-head">
+        <div><div class="section-number">04 / Самопроверка</div><h2 class="section-title" id="quiz-title">Проверим, что<br>осталось в памяти.</h2></div>
+        <p class="section-intro">Три коротких вопроса по материалу. Можно ошибаться — после ответа появится объяснение.</p>
+      </div>
+      <div class="quiz" id="quiz-box">
+        <div class="quiz-intro"><h2>Мини-тест</h2><p>Проверь, насколько понятен путь энергии от активной зоны до генератора.</p></div>
+        <div class="quiz-content">
+          <div class="quiz-progress" aria-hidden="true"><span id="quiz-progress"></span></div>
+          <div class="quiz-count" id="quiz-count">Вопрос 1 из 3</div>
+          <div class="quiz-question" id="quiz-question">Что в реакторе является первым источником энергии?</div>
+          <div class="answers" id="answers">
+            <button class="answer" type="button" data-answer="0">Вращение турбины</button>
+            <button class="answer" type="button" data-answer="1">Деление атомных ядер</button>
+            <button class="answer" type="button" data-answer="2">Работа генератора</button>
+            <button class="answer" type="button" data-answer="3">Охлаждение пара</button>
+          </div>
+          <div class="quiz-feedback" id="quiz-feedback" aria-live="polite">Выбери один вариант ответа.</div>
+          <button class="button button-primary quiz-next" id="quiz-next" type="button" disabled>Следующий вопрос</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="sources shell" aria-labelledby="sources-title">
+      <div class="sources-inner">
+        <div><h2 id="sources-title">Источники и уточнения</h2><p>Материал основан на открытых образовательных публикациях американской Комиссии по ядерному регулированию и Министерства энергетики США. Для простоты показан один тип реактора — PWR.</p></div>
+        <div class="source-links">
+          <a href="https://www.nrc.gov/reactors/power/pwrs" target="_blank" rel="noopener noreferrer">NRC — Pressurized Water Reactors</a>
+          <a href="https://www.energy.gov/ne/articles/nuclear-101-how-does-nuclear-reactor-work" target="_blank" rel="noopener noreferrer">U.S. Department of Energy — Nuclear 101</a>
+          <a href="https://www.eia.gov/energyexplained/nuclear/nuclear-power-plants-types-of-reactors.php" target="_blank" rel="noopener noreferrer">EIA — Types of reactors</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer><div class="shell footer-row"><span>Атомная энергетика — интерактивный учебный материал</span><span>Не является технической документацией или схемой реального энергоблока.</span></div></footer>
+
+  <script>
+    const partInfo = {
+      reactor: {
+        index: "Узел 01 из 07", title: "Реактор", factTitle: "Главная задача",
+        description: "В активной зоне находится ядерное топливо. При делении некоторых тяжёлых ядер выделяется энергия, которая нагревает проходящую воду.",
+        fact: "Получить тепло от ядерной реакции и передать его первому контуру охлаждения."
+      },
+      pump: {
+        index: "Узел 02 из 07", title: "Насос первого контура", factTitle: "Что он делает",
+        description: "Насос обеспечивает циркуляцию теплоносителя по замкнутому первичному контуру: от реактора к парогенератору и обратно.",
+        fact: "Вода первого контура не превращается в пар в показанной схеме PWR."
+      },
+      steamgen: {
+        index: "Узел 03 из 07", title: "Парогенератор", factTitle: "Два контура рядом, но отдельно",
+        description: "Вода первого контура находится под высоким давлением и остаётся жидкой. Через стенки теплообменных труб она отдаёт тепло воде второго контура. Контуры не смешиваются.",
+        fact: "Именно здесь тепло от реактора превращает воду второго контура в пар."
+      },
+      turbine: {
+        index: "Узел 04 из 07", title: "Турбина", factTitle: "Тепло становится движением",
+        description: "Пар поступает на лопатки турбины и заставляет её вращаться. Вал турбины механически связан с электрическим генератором.",
+        fact: "Принцип похож на обычную паровую электростанцию: турбину вращает поток пара."
+      },
+      generator: {
+        index: "Узел 05 из 07", title: "Генератор", factTitle: "От вращения — к току",
+        description: "Вращение вала приводит в действие генератор. Благодаря электромагнитной индукции механическая энергия превращается в электрическую.",
+        fact: "Ток производит генератор, а реактор поставляет тепло для всей цепочки."
+      },
+      condenser: {
+        index: "Узел 06 из 07", title: "Конденсатор", factTitle: "Вернуть воду в цикл",
+        description: "После турбины пар охлаждается и снова становится водой. Затем насосы возвращают её в парогенератор, замыкая вторичный контур.",
+        fact: "Конденсатор также помогает поддерживать условия, необходимые для работы парового цикла."
+      },
+      cooling: {
+        index: "Узел 07 из 07", title: "Система охлаждения", factTitle: "Отвести лишнее тепло",
+        description: "Отдельный поток охлаждающей воды забирает тепло в конденсаторе и передаёт его окружающей среде. Конкретный способ охлаждения зависит от станции.",
+        fact: "Градирня — не обязательная деталь каждой АЭС: могут использоваться и другие системы охлаждения."
+      }
+    };
+    const parts = [...document.querySelectorAll(".system-svg .part")];
+    function selectPart(key) {
+      const info = partInfo[key];
+      if (!info) return;
+      parts.forEach((part) => {
+        const active = part.dataset.part === key;
+        part.classList.toggle("active", active);
+        part.setAttribute("aria-pressed", String(active));
+      });
+      document.getElementById("part-index").textContent = info.index;
+      document.getElementById("part-title").textContent = info.title;
+      document.getElementById("part-description").textContent = info.description;
+      document.getElementById("part-fact-title").textContent = info.factTitle;
+      document.getElementById("part-fact-text").textContent = info.fact;
+    }
+    parts.forEach((part) => {
+      part.addEventListener("click", () => selectPart(part.dataset.part));
+      part.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          selectPart(part.dataset.part);
+        }
+      });
+    });
+
+    const flowToggle = document.getElementById("flow-toggle");
+    const diagramPanel = document.getElementById("diagram-panel");
+    const flowLabel = document.getElementById("flow-label");
+    const flowIcon = document.getElementById("flow-icon");
+    flowToggle.addEventListener("click", () => {
+      const running = flowToggle.getAttribute("aria-pressed") !== "true";
+      flowToggle.setAttribute("aria-pressed", String(running));
+      diagramPanel.classList.toggle("is-running", running);
+      flowLabel.textContent = running ? "Остановить движение" : "Показать движение";
+      flowIcon.innerHTML = running ? '<path d="M6 5h4v14H6zm8 0h4v14h-4z"/>' : '<path d="M8 5v14l11-7z"/>';
+    });
+
+    const themeToggle = document.getElementById("theme-toggle");
+    const root = document.documentElement;
+    let storedTheme = null;
+    try { storedTheme = window.localStorage.getItem("reactor-theme"); } catch (error) { /* Storage may be unavailable for local files. */ }
+    if (storedTheme === "light" || storedTheme === "dark") root.dataset.theme = storedTheme;
+    function updateThemeButton() {
+      const light = root.dataset.theme === "light";
+      themeToggle.setAttribute("aria-label", light ? "Включить тёмную тему" : "Включить светлую тему");
+      document.getElementById("theme-icon").innerHTML = light
+        ? '<path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.5 8.5 0 1 0 20.5 14.5Z"/>'
+        : '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/>';
+    }
+    updateThemeButton();
+    themeToggle.addEventListener("click", () => {
+      root.dataset.theme = root.dataset.theme === "light" ? "dark" : "light";
+      try { window.localStorage.setItem("reactor-theme", root.dataset.theme); } catch (error) { /* The theme still changes for this page view. */ }
+      updateThemeButton();
+    });
+
+    const questions = [
+      {
+        q: "Что в реакторе является первым источником энергии?",
+        a: ["Вращение турбины", "Деление атомных ядер", "Работа генератора", "Охлаждение пара"],
+        correct: 1,
+        explanation: "Верно. При делении ядер топлива выделяется энергия, которая превращается в тепло."
+      },
+      {
+        q: "Зачем в PWR нужны два отдельных водяных контура?",
+        a: ["Чтобы вода первого контура передавала тепло второму без смешивания", "Чтобы турбина вращалась в двух направлениях", "Чтобы охладить генератор водой из реактора", "Чтобы полностью отказаться от насосов"],
+        correct: 0,
+        explanation: "Именно так: первый контур переносит тепло, а второй получает его через парогенератор и производит пар для турбины."
+      },
+      {
+        q: "Какой элемент непосредственно вырабатывает электричество?",
+        a: ["Активная зона", "Парогенератор", "Конденсатор", "Генератор"],
+        correct: 3,
+        explanation: "Правильно. Турбина вращает вал, а генератор преобразует это вращение в электрическую энергию."
+      }
+    ];
+    let questionIndex = 0;
+    let answered = false;
+    let score = 0;
+    const quizQuestion = document.getElementById("quiz-question");
+    const quizCount = document.getElementById("quiz-count");
+    const answersBox = document.getElementById("answers");
+    const feedback = document.getElementById("quiz-feedback");
+    const nextButton = document.getElementById("quiz-next");
+    const progress = document.getElementById("quiz-progress");
+    function renderQuestion() {
+      answered = false;
+      const item = questions[questionIndex];
+      quizCount.textContent = `Вопрос ${questionIndex + 1} из ${questions.length}`;
+      quizQuestion.textContent = item.q;
+      progress.style.width = `${((questionIndex + 1) / questions.length) * 100}%`;
+      feedback.textContent = "Выбери один вариант ответа.";
+      nextButton.disabled = true;
+      nextButton.textContent = questionIndex === questions.length - 1 ? "Показать результат" : "Следующий вопрос";
+      answersBox.replaceChildren();
+      item.a.forEach((label, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "answer";
+        button.dataset.answer = String(index);
+        button.textContent = label;
+        button.addEventListener("click", () => chooseAnswer(index));
+        answersBox.append(button);
+      });
+    }
+    function chooseAnswer(index) {
+      if (answered) return;
+      answered = true;
+      const item = questions[questionIndex];
+      const correct = index === item.correct;
+      if (correct) score += 1;
+      [...answersBox.children].forEach((button, buttonIndex) => {
+        button.disabled = true;
+        if (buttonIndex === item.correct) button.classList.add("correct");
+        else if (buttonIndex === index) button.classList.add("incorrect");
+      });
+      feedback.textContent = `${correct ? "Верно. " : "Не совсем. "}${item.explanation}`;
+      nextButton.disabled = false;
+    }
+    nextButton.addEventListener("click", () => {
+      if (!answered) return;
+      if (questionIndex < questions.length - 1) {
+        questionIndex += 1;
+        renderQuestion();
+      } else {
+        quizCount.textContent = "Результат";
+        quizQuestion.textContent = `Ты ответил правильно на ${score} из ${questions.length} вопросов.`;
+        answersBox.replaceChildren();
+        feedback.textContent = score === 3 ? "Отлично: ты разобрался в основной цепочке преобразования энергии." : "Пройди схему ещё раз — теперь ты знаешь, на что обратить внимание.";
+        progress.style.width = "100%";
+        nextButton.textContent = "Пройти ещё раз";
+        nextButton.disabled = false;
+        nextButton.onclick = () => {
+          questionIndex = 0; score = 0; nextButton.onclick = null; renderQuestion();
+        };
+      }
+    });
+    renderQuestion();
+  </script>
+</body>
+</html>
